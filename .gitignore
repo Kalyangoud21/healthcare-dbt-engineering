@@ -1,0 +1,40 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# dbt local configuration
+profiles.yml
+!ci/profiles.yml
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+*.pfx
+credentials.json
+secrets/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
