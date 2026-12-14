@@ -424,3 +424,118 @@ TO ROLE DATA_ENGINEER_DEV_ROLE;
 -- =====================================================
 
 SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- =====================================================
+-- 6. DBT BRONZE READ-ONLY PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- DEVELOPMENT ENVIRONMENT
+-- =====================================================
+
+-- Existing Bronze tables
+
+GRANT SELECT
+ON ALL TABLES IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE DBT_DEV_ROLE;
+
+-- Future Bronze tables
+
+GRANT SELECT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE DBT_DEV_ROLE;
+
+-- Existing Bronze views
+
+GRANT SELECT
+ON ALL VIEWS IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE DBT_DEV_ROLE;
+
+-- Future Bronze views
+
+GRANT SELECT
+ON FUTURE VIEWS IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE DBT_DEV_ROLE;
+
+
+-- =====================================================
+-- QA ENVIRONMENT
+-- =====================================================
+
+-- Existing Bronze tables
+
+GRANT SELECT
+ON ALL TABLES IN SCHEMA HEALTHCARE_QA.BRONZE
+TO ROLE DBT_QA_ROLE;
+
+-- Future Bronze tables
+
+GRANT SELECT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_QA.BRONZE
+TO ROLE DBT_QA_ROLE;
+
+-- Existing Bronze views
+
+GRANT SELECT
+ON ALL VIEWS IN SCHEMA HEALTHCARE_QA.BRONZE
+TO ROLE DBT_QA_ROLE;
+
+-- Future Bronze views
+
+GRANT SELECT
+ON FUTURE VIEWS IN SCHEMA HEALTHCARE_QA.BRONZE
+TO ROLE DBT_QA_ROLE;
+
+
+-- =====================================================
+-- PRODUCTION ENVIRONMENT
+-- =====================================================
+
+-- Existing Bronze tables
+
+GRANT SELECT
+ON ALL TABLES IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE DBT_PROD_ROLE;
+
+-- Future Bronze tables
+
+GRANT SELECT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE DBT_PROD_ROLE;
+
+-- Existing Bronze views
+
+GRANT SELECT
+ON ALL VIEWS IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE DBT_PROD_ROLE;
+
+-- Future Bronze views
+
+GRANT SELECT
+ON FUTURE VIEWS IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE DBT_PROD_ROLE;
+
+
+-- =====================================================
+-- DBT BRONZE PERMISSION VALIDATION
+-- =====================================================
+
+-- Development
+
+SHOW GRANTS TO ROLE DBT_DEV_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE DBT_DEV_ROLE;
+
+-- QA
+
+SHOW GRANTS TO ROLE DBT_QA_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE DBT_QA_ROLE;
+
+-- Production
+
+SHOW GRANTS TO ROLE DBT_PROD_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE DBT_PROD_ROLE;
