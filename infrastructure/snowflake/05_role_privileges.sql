@@ -405,3 +405,22 @@ TO ROLE DATA_ENGINEER_DEV_ROLE;
 SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
 
 SHOW FUTURE GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- =====================================================
+-- 5.4 HUMAN DEVELOPER SCHEMA CREATION PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- Allow developers to create schemas in DEV only
+
+GRANT CREATE SCHEMA
+ON DATABASE HEALTHCARE_DEV
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- =====================================================
+-- SCHEMA CREATION PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
