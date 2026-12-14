@@ -172,3 +172,55 @@ SHOW GRANTS ON SCHEMA HEALTHCARE_QA.GOLD;
 SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.BRONZE;
 SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.SILVER;
 SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.GOLD;
+
+-- =====================================================
+-- 4. AWS GLUE BRONZE OBJECT PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- DEVELOPMENT ENVIRONMENT
+-- =====================================================
+
+-- Existing Bronze tables
+
+GRANT SELECT, INSERT
+ON ALL TABLES IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE GLUE_DEV_ROLE;
+
+-- Future Bronze tables
+
+GRANT SELECT, INSERT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE GLUE_DEV_ROLE;
+
+
+-- =====================================================
+-- PRODUCTION ENVIRONMENT
+-- =====================================================
+
+-- Existing Bronze tables
+
+GRANT SELECT, INSERT
+ON ALL TABLES IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE GLUE_PROD_ROLE;
+
+-- Future Bronze tables
+
+GRANT SELECT, INSERT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_PROD.BRONZE
+TO ROLE GLUE_PROD_ROLE;
+
+
+-- =====================================================
+-- AWS GLUE PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE GLUE_DEV_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE GLUE_DEV_ROLE;
+
+SHOW GRANTS TO ROLE GLUE_PROD_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE GLUE_PROD_ROLE;
