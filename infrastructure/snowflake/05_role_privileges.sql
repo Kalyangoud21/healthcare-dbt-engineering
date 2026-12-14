@@ -606,3 +606,52 @@ SHOW GRANTS TO ROLE DBT_DEV_ROLE;
 SHOW GRANTS TO ROLE DBT_QA_ROLE;
 
 SHOW GRANTS TO ROLE DBT_PROD_ROLE;
+
+
+-- =====================================================
+-- 8. POWER BI GOLD READ-ONLY PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- PRODUCTION GOLD TABLE PERMISSIONS
+-- =====================================================
+
+-- Existing Gold tables
+
+GRANT SELECT
+ON ALL TABLES IN SCHEMA HEALTHCARE_PROD.GOLD
+TO ROLE BI_READONLY_ROLE;
+
+-- Future Gold tables
+
+GRANT SELECT
+ON FUTURE TABLES IN SCHEMA HEALTHCARE_PROD.GOLD
+TO ROLE BI_READONLY_ROLE;
+
+
+-- =====================================================
+-- PRODUCTION GOLD VIEW PERMISSIONS
+-- =====================================================
+
+-- Existing Gold views
+
+GRANT SELECT
+ON ALL VIEWS IN SCHEMA HEALTHCARE_PROD.GOLD
+TO ROLE BI_READONLY_ROLE;
+
+-- Future Gold views
+
+GRANT SELECT
+ON FUTURE VIEWS IN SCHEMA HEALTHCARE_PROD.GOLD
+TO ROLE BI_READONLY_ROLE;
+
+
+-- =====================================================
+-- POWER BI PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE BI_READONLY_ROLE;
+
+SHOW FUTURE GRANTS TO ROLE BI_READONLY_ROLE;
