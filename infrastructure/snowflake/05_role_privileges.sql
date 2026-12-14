@@ -2,7 +2,7 @@
 -- =====================================================
 -- Project: Healthcare Data Engineering Modernization
 -- File: 05_role_privileges.sql
--- Purpose: Configure resource-level access permissions
+-- Purpose: Configure resource and object-level access permissions
 -- =====================================================
 
 USE ROLE SECURITYADMIN;
