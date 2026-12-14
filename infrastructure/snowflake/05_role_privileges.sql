@@ -224,3 +224,44 @@ SHOW FUTURE GRANTS TO ROLE GLUE_DEV_ROLE;
 SHOW GRANTS TO ROLE GLUE_PROD_ROLE;
 
 SHOW FUTURE GRANTS TO ROLE GLUE_PROD_ROLE;
+
+-- =====================================================
+-- 5. HUMAN DATA ENGINEER DEVELOPMENT PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- 5.1 RESOURCE LEVEL PERMISSIONS
+-- =====================================================
+
+-- Warehouse access
+
+GRANT USAGE ON WAREHOUSE DEV_WH
+    TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- Database access
+
+GRANT USAGE ON DATABASE HEALTHCARE_DEV
+    TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- Bronze schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.BRONZE
+    TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- Silver schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.SILVER
+    TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- Gold schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.GOLD
+    TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- =====================================================
+-- RESOURCE PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
