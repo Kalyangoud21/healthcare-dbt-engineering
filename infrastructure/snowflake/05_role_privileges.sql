@@ -265,3 +265,42 @@ GRANT USAGE ON SCHEMA HEALTHCARE_DEV.GOLD
 -- =====================================================
 
 SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+-- =====================================================
+-- 5.2 HUMAN DEVELOPER DDL PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- BRONZE SCHEMA
+-- =====================================================
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_DEV.BRONZE
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- =====================================================
+-- SILVER SCHEMA
+-- =====================================================
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_DEV.SILVER
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- =====================================================
+-- GOLD SCHEMA
+-- =====================================================
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_DEV.GOLD
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- =====================================================
+-- HUMAN DEVELOPER DDL PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE DATA_ENGINEER_DEV_ROLE;
