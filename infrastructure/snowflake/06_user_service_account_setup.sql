@@ -59,3 +59,64 @@ SELECT
     CURRENT_WAREHOUSE() AS ACTIVE_WAREHOUSE,
     CURRENT_DATABASE() AS ACTIVE_DATABASE,
     CURRENT_SCHEMA() AS ACTIVE_SCHEMA;
+
+
+-- =====================================================
+-- 2. AWS GLUE SERVICE ACCOUNTS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- 2.1 DEVELOPMENT SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_GLUE_DEV
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_GLUE_DEV'
+    DISPLAY_NAME = 'AWS Glue Development Service Account'
+    DEFAULT_ROLE = GLUE_DEV_ROLE
+    DEFAULT_WAREHOUSE = DEV_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_DEV.BRONZE'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for AWS Glue development ingestion pipelines';
+
+-- Assign development ingestion role
+
+GRANT ROLE GLUE_DEV_ROLE
+TO USER SVC_GLUE_DEV;
+
+
+-- =====================================================
+-- 2.2 PRODUCTION SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_GLUE_PROD
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_GLUE_PROD'
+    DISPLAY_NAME = 'AWS Glue Production Service Account'
+    DEFAULT_ROLE = GLUE_PROD_ROLE
+    DEFAULT_WAREHOUSE = PROD_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_PROD.BRONZE'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for AWS Glue production ingestion pipelines';
+
+-- Assign production ingestion role
+
+GRANT ROLE GLUE_PROD_ROLE
+TO USER SVC_GLUE_PROD;
+
+
+-- =====================================================
+-- AWS GLUE SERVICE ACCOUNT VALIDATION
+-- =====================================================
+
+SHOW USERS LIKE 'SVC_GLUE_%';
+
+SHOW GRANTS TO USER SVC_GLUE_DEV;
+
+SHOW GRANTS TO USER SVC_GLUE_PROD;
+
+DESC USER SVC_GLUE_DEV;
+
+DESC USER SVC_GLUE_PROD;
