@@ -539,3 +539,70 @@ SHOW FUTURE GRANTS TO ROLE DBT_QA_ROLE;
 SHOW GRANTS TO ROLE DBT_PROD_ROLE;
 
 SHOW FUTURE GRANTS TO ROLE DBT_PROD_ROLE;
+
+-- =====================================================
+-- 7. DBT SILVER AND GOLD MODEL PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- DEVELOPMENT ENVIRONMENT
+-- =====================================================
+
+-- Silver model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_DEV.SILVER
+TO ROLE DBT_DEV_ROLE;
+
+-- Gold model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_DEV.GOLD
+TO ROLE DBT_DEV_ROLE;
+
+
+-- =====================================================
+-- QA ENVIRONMENT
+-- =====================================================
+
+-- Silver model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_QA.SILVER
+TO ROLE DBT_QA_ROLE;
+
+-- Gold model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_QA.GOLD
+TO ROLE DBT_QA_ROLE;
+
+
+-- =====================================================
+-- PRODUCTION ENVIRONMENT
+-- =====================================================
+
+-- Silver model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_PROD.SILVER
+TO ROLE DBT_PROD_ROLE;
+
+-- Gold model creation
+
+GRANT CREATE TABLE, CREATE VIEW
+ON SCHEMA HEALTHCARE_PROD.GOLD
+TO ROLE DBT_PROD_ROLE;
+
+
+-- =====================================================
+-- DBT SILVER AND GOLD PERMISSION VALIDATION
+-- =====================================================
+
+SHOW GRANTS TO ROLE DBT_DEV_ROLE;
+
+SHOW GRANTS TO ROLE DBT_QA_ROLE;
+
+SHOW GRANTS TO ROLE DBT_PROD_ROLE;
