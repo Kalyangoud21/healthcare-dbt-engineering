@@ -71,3 +71,25 @@ SHOW GRANTS TO ROLE HEALTHCARE_ADMIN_ROLE;
 SHOW GRANTS OF ROLE HEALTHCARE_ADMIN_ROLE;
 
 SHOW GRANTS OF ROLE DBT_DEV_ROLE;
+
+-- =====================================================
+-- HUMAN DATA ENGINEER DEVELOPMENT ROLE
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+CREATE ROLE IF NOT EXISTS DATA_ENGINEER_DEV_ROLE
+    COMMENT = 'Human data engineer role with development environment access';
+
+-- Establish role hierarchy
+
+GRANT ROLE DATA_ENGINEER_DEV_ROLE
+TO ROLE HEALTHCARE_ADMIN_ROLE;
+
+-- =====================================================
+-- VALIDATION
+-- =====================================================
+
+SHOW ROLES LIKE 'DATA_ENGINEER_DEV_ROLE';
+
+SHOW GRANTS OF ROLE DATA_ENGINEER_DEV_ROLE;
