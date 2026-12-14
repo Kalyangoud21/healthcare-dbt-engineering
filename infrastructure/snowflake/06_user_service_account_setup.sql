@@ -120,3 +120,81 @@ SHOW GRANTS TO USER SVC_GLUE_PROD;
 DESC USER SVC_GLUE_DEV;
 
 DESC USER SVC_GLUE_PROD;
+
+-- =====================================================
+-- 3. DBT SERVICE ACCOUNTS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- 3.1 DEVELOPMENT SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_DBT_DEV
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_DBT_DEV'
+    DISPLAY_NAME = 'dbt Development Service Account'
+    DEFAULT_ROLE = DBT_DEV_ROLE
+    DEFAULT_WAREHOUSE = DEV_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_DEV.SILVER'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for dbt development transformations';
+
+GRANT ROLE DBT_DEV_ROLE
+TO USER SVC_DBT_DEV;
+
+
+-- =====================================================
+-- 3.2 QA SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_DBT_QA
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_DBT_QA'
+    DISPLAY_NAME = 'dbt QA Service Account'
+    DEFAULT_ROLE = DBT_QA_ROLE
+    DEFAULT_WAREHOUSE = QA_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_QA.SILVER'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for dbt QA transformations and integration testing';
+
+GRANT ROLE DBT_QA_ROLE
+TO USER SVC_DBT_QA;
+
+
+-- =====================================================
+-- 3.3 PRODUCTION SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_DBT_PROD
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_DBT_PROD'
+    DISPLAY_NAME = 'dbt Production Service Account'
+    DEFAULT_ROLE = DBT_PROD_ROLE
+    DEFAULT_WAREHOUSE = PROD_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_PROD.SILVER'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for dbt production transformations';
+
+GRANT ROLE DBT_PROD_ROLE
+TO USER SVC_DBT_PROD;
+
+
+-- =====================================================
+-- DBT SERVICE ACCOUNT VALIDATION
+-- =====================================================
+
+SHOW USERS LIKE 'SVC_DBT_%';
+
+SHOW GRANTS TO USER SVC_DBT_DEV;
+
+SHOW GRANTS TO USER SVC_DBT_QA;
+
+SHOW GRANTS TO USER SVC_DBT_PROD;
+
+DESC USER SVC_DBT_DEV;
+
+DESC USER SVC_DBT_QA;
+
+DESC USER SVC_DBT_PROD;
