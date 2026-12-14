@@ -85,3 +85,90 @@ SHOW GRANTS ON DATABASE HEALTHCARE_DEV;
 SHOW GRANTS ON DATABASE HEALTHCARE_QA;
 
 SHOW GRANTS ON DATABASE HEALTHCARE_PROD;
+
+-- =====================================================
+-- 3. SCHEMA LEVEL PERMISSIONS
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- DEVELOPMENT ENVIRONMENT
+-- =====================================================
+
+-- AWS Glue: Bronze schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.BRONZE
+    TO ROLE GLUE_DEV_ROLE;
+
+-- dbt: Bronze, Silver and Gold schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.BRONZE
+    TO ROLE DBT_DEV_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.SILVER
+    TO ROLE DBT_DEV_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_DEV.GOLD
+    TO ROLE DBT_DEV_ROLE;
+
+
+-- =====================================================
+-- QA ENVIRONMENT
+-- =====================================================
+
+GRANT USAGE ON SCHEMA HEALTHCARE_QA.BRONZE
+    TO ROLE DBT_QA_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_QA.SILVER
+    TO ROLE DBT_QA_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_QA.GOLD
+    TO ROLE DBT_QA_ROLE;
+
+
+-- =====================================================
+-- PRODUCTION ENVIRONMENT
+-- =====================================================
+
+-- AWS Glue: Bronze schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_PROD.BRONZE
+    TO ROLE GLUE_PROD_ROLE;
+
+-- dbt: Bronze, Silver and Gold schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_PROD.BRONZE
+    TO ROLE DBT_PROD_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_PROD.SILVER
+    TO ROLE DBT_PROD_ROLE;
+
+GRANT USAGE ON SCHEMA HEALTHCARE_PROD.GOLD
+    TO ROLE DBT_PROD_ROLE;
+
+-- Power BI: Gold schema access
+
+GRANT USAGE ON SCHEMA HEALTHCARE_PROD.GOLD
+    TO ROLE BI_READONLY_ROLE;
+-- =====================================================
+-- SCHEMA PERMISSION VALIDATION
+-- =====================================================
+
+-- Development
+
+SHOW GRANTS ON SCHEMA HEALTHCARE_DEV.BRONZE;
+SHOW GRANTS ON SCHEMA HEALTHCARE_DEV.SILVER;
+SHOW GRANTS ON SCHEMA HEALTHCARE_DEV.GOLD;
+
+-- QA
+
+SHOW GRANTS ON SCHEMA HEALTHCARE_QA.BRONZE;
+SHOW GRANTS ON SCHEMA HEALTHCARE_QA.SILVER;
+SHOW GRANTS ON SCHEMA HEALTHCARE_QA.GOLD;
+
+-- Production
+
+SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.BRONZE;
+SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.SILVER;
+SHOW GRANTS ON SCHEMA HEALTHCARE_PROD.GOLD;
