@@ -198,3 +198,41 @@ DESC USER SVC_DBT_DEV;
 DESC USER SVC_DBT_QA;
 
 DESC USER SVC_DBT_PROD;
+
+-- =====================================================
+-- 4. POWER BI SERVICE ACCOUNT
+-- =====================================================
+
+USE ROLE SECURITYADMIN;
+
+-- =====================================================
+-- 4.1 PRODUCTION REPORTING SERVICE ACCOUNT
+-- =====================================================
+
+CREATE USER IF NOT EXISTS SVC_POWERBI_PROD
+    TYPE = SERVICE
+    LOGIN_NAME = 'SVC_POWERBI_PROD'
+    DISPLAY_NAME = 'Power BI Production Service Account'
+    DEFAULT_ROLE = BI_READONLY_ROLE
+    DEFAULT_WAREHOUSE = PROD_WH
+    DEFAULT_NAMESPACE = 'HEALTHCARE_PROD.GOLD'
+    DEFAULT_SECONDARY_ROLES = ()
+    COMMENT = 'Service identity for production Power BI reporting and analytics';
+
+-- Assign read-only reporting role
+
+GRANT ROLE BI_READONLY_ROLE
+TO USER SVC_POWERBI_PROD;
+
+
+-- =====================================================
+-- POWER BI SERVICE ACCOUNT VALIDATION
+-- =====================================================
+
+SHOW USERS LIKE 'SVC_POWERBI_PROD';
+
+SHOW GRANTS TO USER SVC_POWERBI_PROD;
+
+SHOW GRANTS OF ROLE BI_READONLY_ROLE;
+
+DESC USER SVC_POWERBI_PROD;
