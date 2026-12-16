@@ -1,0 +1,45 @@
+
+{
+    "project": "HealthcareDataEngineering",
+    "environment": "DEV",
+    "region": "us-east-2",
+    "bucket": {
+        "name": "healthcare-de-dev-kalyan-2026",
+        "type": "GeneralPurpose",
+        "versioning": "Enabled",
+        "object_ownership": "BucketOwnerEnforced",
+        "default_encryption": "AES256",
+        "default_storage_class": "STANDARD",
+        "object_lock_enabled": false,
+        "transfer_acceleration_enabled": false,
+        "static_website_hosting_enabled": false,
+        "requester_pays_enabled": false,
+        "eventbridge_enabled": false,
+        "server_access_logging_enabled": false,
+        "public_access_block": {
+            "BlockPublicAcls": true,
+            "IgnorePublicAcls": true,
+            "BlockPublicPolicy": true,
+            "RestrictPublicBuckets": true
+        },
+        "tags": {
+            "Project": "HealthcareDataEngineering",
+            "Environment": "DEV",
+            "Owner": "Kalyan",
+            "ManagedBy": "Manual"
+        },
+        "prefixes": [
+            "landing/",
+            "landing/patients/",
+            "archive/",
+            "archive/patients/",
+            "quarantine/",
+            "quarantine/patients/",
+            "scripts/",
+            "scripts/glue/",
+            "temp/",
+            "validation/",
+            "validation/smoke-test/"
+        ]
+    }
+}
