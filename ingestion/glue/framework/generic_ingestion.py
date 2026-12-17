@@ -11,6 +11,7 @@ import argparse
 import logging
 import json
 import hashlib
+import uuid
 
 import boto3
 from snowflake.connector import DictCursor
@@ -31,6 +32,7 @@ EXPECTED_AWS_ACCOUNT = "277659481370"
 EXPECTED_SNOWFLAKE_USER = "SVC_GLUE_DEV"
 EXPECTED_SNOWFLAKE_ROLE = "GLUE_DEV_ROLE"
 EXPECTED_SNOWFLAKE_DATABASE = "HEALTHCARE_DEV"
+GLUE_JOB_NAME = "healthcare-dev-metadata-driven-ingestion"
 
 
 # ============================================================
@@ -72,6 +74,12 @@ def parse_arguments():
         type=str.upper,
         choices=["FULL", "INCREMENTAL"],
         required=True
+    )
+
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Enable ingestion control table registration"
     )
 
     args = parser.parse_args()
@@ -924,8 +932,266 @@ def prepare_source_files(
     return eligible_files, skipped_count, recovery_count
 
 
+
 # ============================================================
-# 18. Main execution
+# 18. Generate batch identifier
+# ============================================================
+
+def generate_batch_id():
+
+    batch_id = str(uuid.uuid4())
+
+    logger.info(
+        "Generated batch ID: %s",
+        batch_id
+    )
+
+    return batch_id
+
+
+# ============================================================
+# 19. Register pipeline batch
+# ============================================================
+
+def register_pipeline_batch(
+    cursor,
+    batch_id,
+    config_id,
+    environment,
+    load_type,
+    discovered_count,
+    skipped_count
+):
+
+    query = """
+        INSERT INTO
+            HEALTHCARE_DEV.CONTROL.PIPELINE_BATCH_LOG
+        (
+            BATCH_ID,
+            CONFIG_ID,
+            ENVIRONMENT,
+            LOAD_TYPE,
+            GLUE_JOB_NAME,
+            PIPELINE_STATUS,
+            PROCESSING_STAGE,
+            FILES_DISCOVERED,
+            FILES_PROCESSED,
+            FILES_SKIPPED,
+            FILES_FAILED
+        )
+        VALUES
+        (
+            %s, %s, %s, %s, %s,
+            'STARTED',
+            'REGISTRATION',
+            %s, 0, %s, 0
+        )
+    """
+
+    cursor.execute(
+        query,
+        (
+            batch_id,
+            config_id,
+            environment,
+            load_type,
+            GLUE_JOB_NAME,
+            discovered_count,
+            skipped_count
+        )
+    )
+
+    if cursor.rowcount != 1:
+
+        raise RuntimeError(
+            "Pipeline batch registration failed"
+        )
+
+    logger.info(
+        "Batch record prepared: %s",
+        batch_id
+    )
+
+
+
+# ============================================================
+# 20. Register individual source file
+# ============================================================
+
+def register_source_file(
+    cursor,
+    batch_id,
+    config_id,
+    load_type,
+    file_metadata
+):
+
+    query = """
+        INSERT INTO
+            HEALTHCARE_DEV.CONTROL.FILE_PROCESSING_CONTROL
+        (
+            FILE_ID,
+            CONFIG_ID,
+            BATCH_ID,
+            SOURCE_FILE,
+            FILE_NAME,
+            FILE_CHECKSUM,
+            FILE_SIZE_BYTES,
+            S3_VERSION_ID,
+            FILE_LAST_MODIFIED,
+            LOAD_TYPE,
+            PROCESSING_STATUS,
+            PROCESSING_STAGE,
+            RETRY_COUNT
+        )
+        SELECT
+            %s,
+            %s,
+            %s,
+            %s,
+            %s,
+            %s,
+            %s,
+            %s,
+            TO_TIMESTAMP_LTZ(
+                %s,
+                'YYYY-MM-DD"T"HH24:MI:SS.FF6TZH:TZM'
+            ),
+            %s,
+            'DISCOVERED',
+            'REGISTRATION',
+            0
+    """
+
+    cursor.execute(
+        query,
+        (
+            file_metadata["file_id"],
+            config_id,
+            batch_id,
+            file_metadata["source_file"],
+            file_metadata["file_name"],
+            file_metadata["file_checksum"],
+            file_metadata["file_size_bytes"],
+            file_metadata["version_id"],
+            file_metadata["last_modified"].isoformat(
+                timespec="microseconds"
+            ),
+            load_type
+        )
+    )
+
+    if cursor.rowcount != 1:
+
+        raise RuntimeError(
+            "Source file registration failed"
+        )
+
+    logger.info(
+        "File record prepared: %s",
+        file_metadata["file_name"]
+    )
+
+# ============================================================
+# 21. Register batch and files transactionally
+# ============================================================
+
+def register_ingestion_batch(
+    connection,
+    config_id,
+    environment,
+    load_type,
+    discovered_files,
+    eligible_files,
+    skipped_count
+):
+
+    if not eligible_files:
+
+        raise ValueError(
+            "Cannot register a batch without eligible files"
+        )
+
+    batch_id = generate_batch_id()
+
+    with connection.cursor() as cursor:
+
+        cursor.execute("BEGIN TRANSACTION")
+
+        try:
+
+            # Recheck file history before registration.
+
+            for file_metadata in eligible_files:
+
+                history = get_file_processing_history(
+                    connection,
+                    config_id,
+                    file_metadata["file_id"]
+                )
+
+                if history is not None:
+
+                    raise RuntimeError(
+                        "File processing history changed "
+                        "before registration"
+                    )
+
+            # Register parent batch record.
+
+            register_pipeline_batch(
+                cursor,
+                batch_id,
+                config_id,
+                environment,
+                load_type,
+                len(discovered_files),
+                skipped_count
+            )
+
+            # Register all eligible source files.
+
+            for file_metadata in eligible_files:
+
+                register_source_file(
+                    cursor,
+                    batch_id,
+                    config_id,
+                    load_type,
+                    file_metadata
+                )
+
+            cursor.execute("COMMIT")
+
+        except Exception:
+
+            cursor.execute("ROLLBACK")
+
+            logger.exception(
+                "Batch registration failed. "
+                "Transaction rollback requested."
+            )
+
+            raise
+
+    logger.info(
+        "Batch registration committed successfully"
+    )
+
+    logger.info(
+        "Batch ID: %s",
+        batch_id
+    )
+
+    logger.info(
+        "Registered files: %s",
+        len(eligible_files)
+    )
+
+    return batch_id
+
+# ============================================================
+# 22. Main execution
 # ============================================================
 
 def main():
@@ -1069,8 +1335,45 @@ def main():
             skipped_count
         )
 
+        # 12. Validate execution mode
+
+        if not args.execute:
+
+            logger.info(
+                "VALIDATION MODE: No database writes performed"
+            )
+
+            logger.info(
+                "Use --execute to enable batch registration"
+            )
+
+            return
+
+        # 13. Register batch and eligible files
+
+        batch_id = register_ingestion_batch(
+            connection=connection,
+            config_id=args.config_id,
+            environment=args.environment,
+            load_type=args.load_type,
+            discovered_files=discovered_files,
+            eligible_files=eligible_files,
+            skipped_count=skipped_count
+        )
+
         logger.info(
-            "Framework execution completed successfully"
+            "Batch registration stage completed"
+        )
+
+        logger.info(
+            "Batch awaiting Glue execution: %s",
+            batch_id
+        )
+
+
+        logger.info(
+            "Registration completed successfully. "
+            "Ingestion has not started."
         )
 
     finally:
