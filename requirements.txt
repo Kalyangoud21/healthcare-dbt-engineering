@@ -1,2 +1,5 @@
 dbt-core==1.12.8
 dbt-snowflake==1.12.6
+boto3==1.45.2
+botocore[crt]==1.45.2
+awscrt==0.38.0
