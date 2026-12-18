@@ -1,0 +1,58 @@
+
+{
+    "Rules": [
+        {
+            "ID": "expire-temp-files",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": "temp/"
+            },
+            "Expiration": {
+                "Days": 7
+            }
+        },
+        {
+            "ID": "expire-validation-files",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": "validation/"
+            },
+            "Expiration": {
+                "Days": 14
+            }
+        },
+        {
+            "ID": "expire-quarantine-files",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": "quarantine/"
+            },
+            "Expiration": {
+                "Days": 30
+            }
+        },
+        {
+            "ID": "expire-noncurrent-versions",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": ""
+            },
+            "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 30
+            }
+        },
+        {
+            "ID": "abort-incomplete-multipart-uploads",
+            "Status": "Enabled",
+            "Filter": {
+                "Prefix": ""
+            },
+            "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 7
+            },
+            "Expiration": {
+                "ExpiredObjectDeleteMarker": true
+            }
+        }
+    ]
+}

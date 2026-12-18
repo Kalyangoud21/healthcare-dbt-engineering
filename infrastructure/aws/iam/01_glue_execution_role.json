@@ -1,0 +1,32 @@
+
+{
+    "role_name": "AWSGlueServiceRole-Healthcare-DEV",
+    "description": "Execution role for healthcare DEV AWS Glue ETL jobs loading MIMIC-IV source data from Amazon S3 into Snowflake.",
+    "environment": "DEV",
+    "maximum_session_duration_seconds": 3600,
+    "trust_policy": {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Principal": {
+                    "Service": "glue.amazonaws.com"
+                },
+                "Action": "sts:AssumeRole"
+            }
+        ]
+    },
+    "managed_policies": [
+        "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole"
+    ],
+    "inline_policies": [
+        "HealthcareDEVGlueS3AccessPolicy"
+    ],
+    "permissions_boundary": null,
+    "tags": {
+        "Environment": "DEV",
+        "Project": "HealthcareDataEngineering",
+        "Owner": "Kalyan",
+        "ManagedBy": "Manual"
+    }
+}
