@@ -1,0 +1,38 @@
+# Healthcare Data Engineering Project
+name: 'healthcare_data_engineering'
+version: '1.0.0'
+config-version: 2
+
+profile: 'default'
+
+# Project directory configuration
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model configuration
+models:
+  healthcare_data_engineering:
+
+    +persist_docs:
+      relation: true
+      columns: true
+
+    # Silver layer
+    silver:
+      +schema: SILVER
+      +materialized: view
+      +tags: ["silver"]
+
+    # Gold layer
+    gold:
+      +schema: GOLD
+      +materialized: table
+      +tags: ["gold"]
