@@ -1,0 +1,219 @@
+
+-- ============================================================
+-- Healthcare Data Engineering
+-- Module 3.8.2: Metadata Control Tables
+-- Environment: DEV
+-- ============================================================
+
+USE ROLE SYSADMIN;
+USE WAREHOUSE DEV_WH;
+USE DATABASE HEALTHCARE_DEV;
+USE SCHEMA CONTROL;
+
+
+-- ============================================================
+-- 1. Ingestion Configuration
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS INGESTION_CONFIG
+(
+    CONFIG_ID               NUMBER(10,0) AUTOINCREMENT,
+    SOURCE_SYSTEM           VARCHAR(100) NOT NULL,
+    SOURCE_ENTITY           VARCHAR(100) NOT NULL,
+
+    FULL_LOAD_PATH          VARCHAR(2048) NOT NULL,
+    INCREMENTAL_LOAD_PATH   VARCHAR(2048),
+
+    FILE_FORMAT             VARCHAR(20) DEFAULT 'CSV',
+    COMPRESSION_TYPE        VARCHAR(20) DEFAULT 'GZIP',
+    HAS_HEADER              BOOLEAN DEFAULT TRUE,
+    FIELD_DELIMITER         VARCHAR(10) DEFAULT ',',
+
+    TARGET_DATABASE         VARCHAR(100) NOT NULL,
+    TARGET_SCHEMA           VARCHAR(100) NOT NULL,
+    TARGET_TABLE            VARCHAR(100) NOT NULL,
+
+    DEFAULT_LOAD_TYPE       VARCHAR(20) DEFAULT 'FULL',
+    WRITE_MODE              VARCHAR(20) DEFAULT 'APPEND',
+
+    COLUMN_MAPPING          VARIANT NOT NULL,
+    BUSINESS_KEYS           VARIANT NOT NULL,
+
+    EXPECTED_FULL_COUNT     NUMBER(38,0),
+    VALIDATE_NULL_KEYS      BOOLEAN DEFAULT TRUE,
+    VALIDATE_DUPLICATE_KEYS BOOLEAN DEFAULT TRUE,
+
+    EXECUTION_PRIORITY      NUMBER(10,0) DEFAULT 1,
+    IS_ENABLED              BOOLEAN DEFAULT TRUE,
+
+    CREATED_TIMESTAMP       TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP(),
+    UPDATED_TIMESTAMP       TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP(),
+    CREATED_BY              VARCHAR(100) DEFAULT CURRENT_USER(),
+
+    CONSTRAINT PK_INGESTION_CONFIG
+        PRIMARY KEY (CONFIG_ID),
+
+    CONSTRAINT UK_INGESTION_CONFIG
+        UNIQUE (SOURCE_SYSTEM, SOURCE_ENTITY)
+)
+COMMENT = 'Metadata configuration driving reusable full and incremental ingestion pipelines.';
+
+
+
+-- ============================================================
+-- 2. Pipeline Batch Execution Log
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS PIPELINE_BATCH_LOG
+(
+    BATCH_ID                VARCHAR(100) NOT NULL,
+    CONFIG_ID               NUMBER(10,0) NOT NULL,
+
+    ENVIRONMENT             VARCHAR(20) NOT NULL,
+    LOAD_TYPE               VARCHAR(20) NOT NULL,
+
+    GLUE_JOB_NAME           VARCHAR(200),
+    GLUE_JOB_RUN_ID         VARCHAR(200),
+
+    PIPELINE_STATUS         VARCHAR(30) DEFAULT 'STARTED',
+    PROCESSING_STAGE        VARCHAR(100),
+
+    FILES_DISCOVERED        NUMBER(38,0) DEFAULT 0,
+    FILES_PROCESSED         NUMBER(38,0) DEFAULT 0,
+    FILES_SKIPPED           NUMBER(38,0) DEFAULT 0,
+    FILES_FAILED            NUMBER(38,0) DEFAULT 0,
+
+    SOURCE_RECORD_COUNT     NUMBER(38,0) DEFAULT 0,
+    TARGET_RECORD_COUNT     NUMBER(38,0) DEFAULT 0,
+    REJECTED_RECORD_COUNT   NUMBER(38,0) DEFAULT 0,
+
+    NULL_KEY_COUNT          NUMBER(38,0) DEFAULT 0,
+    DUPLICATE_KEY_COUNT     NUMBER(38,0) DEFAULT 0,
+
+    ERROR_MESSAGE           VARCHAR(4000),
+
+    START_TIMESTAMP         TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP(),
+    END_TIMESTAMP           TIMESTAMP_LTZ,
+
+    CONSTRAINT PK_PIPELINE_BATCH_LOG
+        PRIMARY KEY (BATCH_ID),
+
+    CONSTRAINT FK_BATCH_CONFIG
+        FOREIGN KEY (CONFIG_ID)
+        REFERENCES INGESTION_CONFIG(CONFIG_ID)
+)
+COMMENT = 'Batch-level execution history, data quality metrics and reconciliation results.';
+
+
+-- ============================================================
+-- 3. File Processing Control
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS FILE_PROCESSING_CONTROL
+(
+    FILE_ID                 VARCHAR(64) NOT NULL,
+    CONFIG_ID               NUMBER(10,0) NOT NULL,
+    BATCH_ID                VARCHAR(100) NOT NULL,
+
+    SOURCE_FILE             VARCHAR(2048) NOT NULL,
+    FILE_NAME               VARCHAR(500) NOT NULL,
+    FILE_CHECKSUM           VARCHAR(64) NOT NULL,
+    FILE_SIZE_BYTES         NUMBER(38,0),
+    S3_VERSION_ID           VARCHAR(1024),
+    FILE_LAST_MODIFIED      TIMESTAMP_LTZ,
+
+    LOAD_TYPE               VARCHAR(20) NOT NULL,
+    PROCESSING_STATUS       VARCHAR(30) DEFAULT 'DISCOVERED',
+    PROCESSING_STAGE        VARCHAR(100),
+
+    SOURCE_RECORD_COUNT     NUMBER(38,0) DEFAULT 0,
+    TARGET_RECORD_COUNT     NUMBER(38,0) DEFAULT 0,
+    REJECTED_RECORD_COUNT   NUMBER(38,0) DEFAULT 0,
+
+    RETRY_COUNT             NUMBER(10,0) DEFAULT 0,
+    ERROR_MESSAGE           VARCHAR(4000),
+
+    DISCOVERED_TIMESTAMP    TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP(),
+    START_TIMESTAMP         TIMESTAMP_LTZ,
+    END_TIMESTAMP           TIMESTAMP_LTZ,
+    UPDATED_TIMESTAMP       TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP(),
+
+    CONSTRAINT PK_FILE_PROCESSING_CONTROL
+        PRIMARY KEY (FILE_ID),
+
+    CONSTRAINT FK_FILE_CONFIG
+        FOREIGN KEY (CONFIG_ID)
+        REFERENCES INGESTION_CONFIG(CONFIG_ID),
+
+    CONSTRAINT FK_FILE_BATCH
+        FOREIGN KEY (BATCH_ID)
+        REFERENCES PIPELINE_BATCH_LOG(BATCH_ID)
+)
+COMMENT = 'File-level processing control supporting incremental ingestion, duplicate prevention and recovery.';
+
+
+-- ============================================================
+-- 4. Metadata Control Permissions
+-- ============================================================
+
+USE ROLE SECURITYADMIN;
+
+
+-- Glue: read configuration only
+
+GRANT SELECT
+ON TABLE HEALTHCARE_DEV.CONTROL.INGESTION_CONFIG
+TO ROLE GLUE_DEV_ROLE;
+
+
+-- Glue: maintain pipeline execution logs
+
+GRANT SELECT, INSERT, UPDATE
+ON TABLE HEALTHCARE_DEV.CONTROL.PIPELINE_BATCH_LOG
+TO ROLE GLUE_DEV_ROLE;
+
+
+-- Glue: maintain file processing status
+
+GRANT SELECT, INSERT, UPDATE
+ON TABLE HEALTHCARE_DEV.CONTROL.FILE_PROCESSING_CONTROL
+TO ROLE GLUE_DEV_ROLE;
+
+
+-- Developer: maintain DEV configuration
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON TABLE HEALTHCARE_DEV.CONTROL.INGESTION_CONFIG
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- Developer: investigate execution logs
+
+GRANT SELECT
+ON TABLE HEALTHCARE_DEV.CONTROL.PIPELINE_BATCH_LOG
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+GRANT SELECT
+ON TABLE HEALTHCARE_DEV.CONTROL.FILE_PROCESSING_CONTROL
+TO ROLE DATA_ENGINEER_DEV_ROLE;
+
+
+-- ============================================================
+-- 5. Validation
+-- ============================================================
+
+USE ROLE SYSADMIN;
+
+SHOW TABLES IN SCHEMA HEALTHCARE_DEV.CONTROL;
+
+
+USE ROLE SECURITYADMIN;
+
+SHOW GRANTS ON TABLE
+    HEALTHCARE_DEV.CONTROL.INGESTION_CONFIG;
+
+SHOW GRANTS ON TABLE
+    HEALTHCARE_DEV.CONTROL.PIPELINE_BATCH_LOG;
+
+SHOW GRANTS ON TABLE
+    HEALTHCARE_DEV.CONTROL.FILE_PROCESSING_CONTROL;
