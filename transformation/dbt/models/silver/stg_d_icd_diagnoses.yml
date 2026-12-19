@@ -1,0 +1,56 @@
+
+version: 2
+
+models:
+  - name: stg_d_icd_diagnoses
+    description: >
+      Standardized ICD diagnosis reference dictionary
+      containing the latest description for each
+      ICD code and classification version.
+
+    columns:
+      - name: icd_code
+        description: Medical diagnosis classification code.
+        data_tests:
+          - not_null
+
+      - name: icd_version
+        description: ICD classification version.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [9, 10]
+                quote: false
+
+      - name: diagnosis_description
+        description: Full description of the diagnosis code.
+        data_tests:
+          - not_null
+
+      - name: file_id
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        data_tests:
+          - not_null
+
+      - name: glue_job_run_id
+        data_tests:
+          - not_null
+
+      - name: source_file
+        data_tests:
+          - not_null
+
+      - name: load_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FULL', 'INCREMENTAL']
+
+      - name: ingestion_timestamp
+        data_tests:
+          - not_null

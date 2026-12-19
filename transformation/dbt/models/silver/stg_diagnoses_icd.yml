@@ -1,0 +1,74 @@
+
+version: 2
+
+models:
+  - name: stg_diagnoses_icd
+    description: >
+      Incremental Silver model containing the latest
+      diagnosis record for each patient, admission,
+      and diagnosis sequence.
+
+    columns:
+      - name: patient_id
+        description: Unique patient identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: admission_id
+        description: Hospital admission identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_admissions')
+                field: admission_id
+
+      - name: seq_num
+        description: Diagnosis sequence within an admission.
+        data_tests:
+          - not_null
+
+      - name: icd_code
+        description: Medical diagnosis classification code.
+        data_tests:
+          - not_null
+
+      - name: icd_version
+        description: ICD classification version.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [9, 10]
+                quote: false
+
+      - name: file_id
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        data_tests:
+          - not_null
+
+      - name: glue_job_run_id
+        data_tests:
+          - not_null
+
+      - name: source_file
+        data_tests:
+          - not_null
+
+      - name: load_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FULL', 'INCREMENTAL']
+
+      - name: ingestion_timestamp
+        data_tests:
+          - not_null
