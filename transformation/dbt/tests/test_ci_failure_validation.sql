@@ -1,0 +1,1 @@
+SELECT 1 AS failure_indicator
