@@ -1,0 +1,80 @@
+
+name: dbt Cloud DEV Continuous Deployment
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'transformation/dbt/**'
+      - '.github/workflows/dbt-cd.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbt-healthcare-dev-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Trigger dbt Cloud DEV Deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DBT_CLOUD_HOST: https://xp203.us1.dbt.com
+      DBT_CLOUD_ACCOUNT_ID: "70403103917702"
+      DBT_CLOUD_JOB_ID: "70403104472348"
+      DBT_CLOUD_API_TOKEN: ${{ secrets.DBT_CLOUD_API_TOKEN }}
+
+    steps:
+      - name: Trigger dbt Cloud deployment job
+        id: trigger
+        shell: bash
+        run: |
+          RESPONSE=$(curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "${DBT_CLOUD_HOST}/api/v2/accounts/${DBT_CLOUD_ACCOUNT_ID}/jobs/${DBT_CLOUD_JOB_ID}/run/" \
+            --header "Authorization: Token ${DBT_CLOUD_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data "{\"cause\":\"GitHub Actions CD - ${GITHUB_SHA}\",\"git_sha\":\"${GITHUB_SHA}\"}")
+
+          RUN_ID=$(echo "$RESPONSE" | jq -er '.data.id')
+
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "dbt Cloud deployment triggered. Run ID: $RUN_ID"
+
+      - name: Monitor dbt Cloud deployment
+        shell: bash
+        env:
+          RUN_ID: ${{ steps.trigger.outputs.run_id }}
+        run: |
+          for attempt in $(seq 1 60); do
+
+            RESPONSE=$(curl --silent --show-error --fail-with-body \
+              --url "${DBT_CLOUD_HOST}/api/v2/accounts/${DBT_CLOUD_ACCOUNT_ID}/runs/${RUN_ID}/" \
+              --header "Authorization: Token ${DBT_CLOUD_API_TOKEN}")
+
+            STATUS=$(echo "$RESPONSE" | jq -er '.data.status')
+
+            echo "Run ID: $RUN_ID | Status: $STATUS"
+
+            case "$STATUS" in
+              10)
+                echo "Deployment completed successfully."
+                exit 0
+                ;;
+              20|30)
+                echo "Deployment failed or was cancelled."
+                exit 1
+                ;;
+            esac
+
+            sleep 15
+          done
+
+          echo "Deployment monitoring timed out."
+          exit 1
