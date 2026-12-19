@@ -2,7 +2,17 @@
 
     {%- set target_name = target.name | lower -%}
 
-    {%- if target_name == 'dev' -%}
+    {%- if target_name == 'ci' -%}
+
+    {%- if not (target.schema | upper).startswith('DBT_CLOUD_PR_') -%}
+        {{ exceptions.raise_compiler_error(
+            'CI execution requires an isolated PR schema.'
+        ) }}
+    {%- endif -%}
+
+    {{ target.schema }}
+
+    {%- elif target_name == 'dev' -%}
 
         {%- set username = target.user | upper -%}
 
