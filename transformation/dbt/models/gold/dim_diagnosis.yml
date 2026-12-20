@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: dim_diagnosis
+
+    description: >
+      Type 1 diagnosis dimension containing standardized
+      ICD-9 and ICD-10 diagnosis reference information.
+
+    columns:
+      - name: dimdiagnosisid
+        description: Deterministic diagnosis surrogate key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: icd_code
+        data_tests:
+          - not_null
+
+      - name: icd_version
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [9, 10]
+                quote: false
+
+      - name: icd_version_description
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ICD-9", "ICD-10"]
+
+      - name: diagnosis_description
+        data_tests:
+          - not_null

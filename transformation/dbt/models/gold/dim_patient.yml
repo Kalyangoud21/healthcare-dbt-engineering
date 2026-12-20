@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: dim_patient
+
+    description: >
+      SCD Type 2 patient dimension containing
+      current and historical patient attributes.
+
+    columns:
+      - name: DimPatientID
+        description: Unique patient version surrogate key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: patient_id
+        description: Patient business key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('patient_snapshot')
+                field: patient_id
+
+      - name: gender
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female', 'Unknown']
+
+      - name: effective_start_timestamp
+        data_tests:
+          - not_null
+
+      - name: is_current
+        data_tests:
+          - not_null
+
+      - name: is_deceased
+        data_tests:
+          - not_null

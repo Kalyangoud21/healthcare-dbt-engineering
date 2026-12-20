@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: dim_date
+
+    description: >
+      Continuous calendar dimension dynamically generated
+      from the healthcare admission and discharge date range.
+
+    columns:
+      - name: dimdateid
+        description: Numeric date surrogate key in YYYYMMDD format.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: full_date
+        data_tests:
+          - not_null
+          - unique
+
+      - name: calendar_year
+        data_tests:
+          - not_null
+
+      - name: calendar_quarter
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+      - name: calendar_month
+        data_tests:
+          - not_null
+
+      - name: day_of_week
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+
+      - name: is_weekend
+        data_tests:
+          - not_null
+
+      - name: is_month_end
+        data_tests:
+          - not_null
+
+      - name: is_quarter_end
+        data_tests:
+          - not_null
+
+      - name: is_year_end
+        data_tests:
+          - not_null
