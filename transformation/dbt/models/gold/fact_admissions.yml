@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: fact_admissions
+
+    description: >
+      Incremental accumulating snapshot fact table
+      containing one record per hospital admission.
+
+    columns:
+      - name: factadmissionid
+        description: Deterministic numeric admission surrogate key.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: dimpatientid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: dimpatientid
+
+      - name: admissiondateid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: dimdateid
+
+      - name: dischargedateid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: dimdateid
+
+      - name: deathdateid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: dimdateid
+
+      - name: admission_count
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1]
+                quote: false
+
+      - name: hospital_expire_flag
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+      - name: ingestion_timestamp
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        data_tests:
+          - not_null
+
+      - name: file_id
+        data_tests:
+          - not_null
