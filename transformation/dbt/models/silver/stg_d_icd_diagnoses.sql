@@ -1,6 +1,6 @@
-
 {{
     config(
+        alias='D_ICD_DIAGNOSES',
         materialized='view'
     )
 }}
@@ -15,21 +15,22 @@ WITH source_data AS (
 standardized AS (
 
     SELECT
-        UPPER(TRIM(icd_code)) AS icd_code,
-        CAST(icd_version AS INTEGER) AS icd_version,
-        TRIM(long_title) AS diagnosis_description,
-
         file_id,
         batch_id,
         glue_job_run_id,
+
         source_file,
         load_type,
-        ingestion_timestamp
+        ingestion_timestamp,
+        UPPER(TRIM(icd_code)) AS icd_code,
+        CAST(icd_version AS INTEGER) AS icd_version,
+        TRIM(long_title) AS diagnosis_description
 
     FROM source_data
 
-    WHERE icd_code IS NOT NULL
-      AND icd_version IS NOT NULL
+    WHERE
+        icd_code IS NOT NULL
+        AND icd_version IS NOT NULL
 
 ),
 
