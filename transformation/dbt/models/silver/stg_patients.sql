@@ -1,86 +1,87 @@
+{{ config(materialized="view", alias="PATIENTS") }}
 
-WITH source_data AS (
+with
+source_data as (select * from {{ source("bronze", "patients") }}),
 
-    SELECT *
-    FROM {{ source('bronze', 'patients') }}
+standardized as (
 
-),
+    select
+        cast(subject_id as number(10, 0)) as patient_id,
 
-standardized AS (
+        cast(anchor_age as integer) as anchor_age,
 
-    SELECT
-        CAST(subject_id AS NUMBER(10,0)) AS patient_id,
+        cast(anchor_year as integer) as anchor_year,
 
-        CASE
-            WHEN UPPER(TRIM(gender)) = 'M' THEN 'Male'
-            WHEN UPPER(TRIM(gender)) = 'F' THEN 'Female'
-            ELSE 'Unknown'
-        END AS gender,
+        cast(dod as date) as date_of_death,
 
-        CAST(anchor_age AS INTEGER) AS anchor_age,
+        file_id,
 
-        CAST(anchor_year AS INTEGER) AS anchor_year,
+        batch_id,
 
-        TRIM(anchor_year_group) AS anchor_year_group,
+        glue_job_run_id,
 
-        TRY_TO_NUMBER(
-            TRIM(SPLIT_PART(anchor_year_group, '-', 1))
-        )::INTEGER AS reference_year_start,
-
-        TRY_TO_NUMBER(
-            TRIM(SPLIT_PART(anchor_year_group, '-', 2))
-        )::INTEGER AS reference_year_end,
-
-        CAST(dod AS DATE) AS date_of_death,
+        source_file,
 
         -- Ingestion audit metadata
-        file_id,
-        batch_id,
-        glue_job_run_id,
-        source_file,
         load_type,
-        ingestion_timestamp
+        ingestion_timestamp,
+        case
+            when upper(trim(gender)) = 'M'
+                then 'Male'
+            when upper(trim(gender)) = 'F'
+                then 'Female'
+            else 'Unknown'
+        end as gender,
+        trim(anchor_year_group) as anchor_year_group,
+        cast (try_to_number(
+            trim(split_part(anchor_year_group, '-', 1))
+        ) as integer)
+            as reference_year_start,
+        cast (try_to_number(
+            trim(split_part(anchor_year_group, '-', 2))
+        ) as integer)
+            as reference_year_end
 
-    FROM source_data
+    from source_data
 
-    WHERE subject_id IS NOT NULL
+    where subject_id is not null
 
 ),
 
-derived_attributes AS (
+derived_attributes as (
 
-    SELECT
+    select
         *,
 
-        CASE
-            WHEN reference_year_start <= reference_year_end
-            THEN FLOOR(
-                (reference_year_start + reference_year_end) / 2
-            )::INTEGER
-            ELSE NULL
-        END AS estimated_reference_year
+        case
+            when reference_year_start <= reference_year_end
+                then
+                    cast (floor(
+                        (reference_year_start + reference_year_end) / 2
+                    ) as integer)
+        end as estimated_reference_year
 
-    FROM standardized
+    from standardized
 
 ),
 
-deduplicated AS (
+deduplicated as (
 
-    SELECT *
+    select *
 
-    FROM derived_attributes
+    from derived_attributes
 
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY patient_id
-        ORDER BY
-            ingestion_timestamp DESC,
-            batch_id DESC,
-            file_id DESC
-    ) = 1
+    qualify
+        row_number()
+            over (
+                partition by patient_id
+                order by ingestion_timestamp desc, batch_id desc, file_id desc
+            )
+        = 1
 
 )
 
-SELECT
+select
     patient_id,
     gender,
     anchor_age,
@@ -99,4 +100,4 @@ SELECT
     load_type,
     ingestion_timestamp
 
-FROM deduplicated
+from deduplicated
