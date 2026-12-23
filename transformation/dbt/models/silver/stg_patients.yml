@@ -1,0 +1,107 @@
+
+version: 2
+
+models:
+  - name: stg_patients
+    description: >
+      Standardized and deduplicated patient demographic
+      information from the MIMIC-IV Bronze layer.
+      Contains one record per patient, retaining the latest
+      ingested version and original de-identified dates.
+      Estimated reference years are derived from the
+      anchor year group and are not actual calendar years.
+
+    columns:
+
+      - name: patient_id
+        description: Unique patient business identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: gender
+        description: Standardized patient gender.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female', 'Unknown']
+
+      - name: anchor_age
+        description: >
+          Patient age during the de-identified anchor year.
+          MIMIC-IV groups ages above 89 into age 91.
+        data_tests:
+          - not_null
+
+      - name: anchor_year
+        description: >
+          Original de-identified reference year supplied
+          by MIMIC-IV.
+        data_tests:
+          - not_null
+
+      - name: anchor_year_group
+        description: >
+          Calendar year range corresponding to the
+          de-identified anchor year.
+        data_tests:
+          - not_null
+
+      - name: reference_year_start
+        description: >
+          Starting calendar year of the anchor year group.
+        data_tests:
+          - not_null
+
+      - name: reference_year_end
+        description: >
+          Ending calendar year of the anchor year group.
+        data_tests:
+          - not_null
+
+      - name: estimated_reference_year
+        description: >
+          Midpoint of the anchor year group.
+          This is an analytical estimate and does not
+          represent the actual original patient reference year.
+        data_tests:
+          - not_null
+
+      - name: date_of_death
+        description: >
+          De-identified patient date of death.
+          NULL indicates no recorded date of death.
+
+      - name: file_id
+        description: Unique source file identifier.
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        description: Ingestion batch identifier.
+        data_tests:
+          - not_null
+
+      - name: glue_job_run_id
+        description: AWS Glue job execution identifier.
+        data_tests:
+          - not_null
+
+      - name: source_file
+        description: Original S3 source file location.
+        data_tests:
+          - not_null
+
+      - name: load_type
+        description: Type of Bronze ingestion.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FULL', 'INCREMENTAL']
+
+      - name: ingestion_timestamp
+        description: Timestamp of Bronze ingestion.
+        data_tests:
+          - not_null

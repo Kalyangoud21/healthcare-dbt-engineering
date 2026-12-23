@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: fact_diagnosis
+
+    description: >
+      Incremental diagnosis fact table containing one
+      record per diagnosis sequence within a patient admission.
+
+    columns:
+      - name: factdiagnosisid
+        data_tests:
+          - not_null
+          - unique
+
+      - name: factadmissionid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_admissions')
+                field: factadmissionid
+
+      - name: dimpatientid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: dimpatientid
+
+      - name: dimdiagnosisid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_diagnosis')
+                field: dimdiagnosisid
+
+      - name: admissiondateid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: dimdateid
+
+      - name: dischargedateid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: dimdateid
+
+      - name: diagnosis_sequence
+        data_tests:
+          - not_null
+
+      - name: is_primary_diagnosis
+        data_tests:
+          - not_null
+
+      - name: diagnosis_count
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1]
+                quote: false
+
+      - name: ingestion_timestamp
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        data_tests:
+          - not_null
+
+      - name: file_id
+        data_tests:
+          - not_null

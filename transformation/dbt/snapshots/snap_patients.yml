@@ -1,0 +1,30 @@
+version: 2
+
+snapshots:
+  - name: patient_snapshot
+
+    description: >
+      Maintains historical versions of patient
+      demographic attributes using SCD Type 2
+      change tracking.
+
+    relation: ref('stg_patients')
+
+    config:
+      alias: PatientSnapshot
+      schema: SILVER
+      unique_key: patient_id
+      strategy: check
+
+      check_cols:
+        - gender
+        - anchor_age
+        - anchor_year
+        - anchor_year_group
+        - date_of_death
+
+      hard_deletes: ignore
+
+      tags:
+        - silver
+        - snapshot

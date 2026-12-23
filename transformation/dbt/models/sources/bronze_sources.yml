@@ -1,0 +1,62 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw MIMIC-IV healthcare data ingested into
+      Snowflake using AWS Glue Visual ETL pipelines.
+
+    database: "{{ target.database }}"
+    schema: BRONZE
+
+    tables:
+
+      - name: patients
+        identifier: PATIENTS_RAW
+        description: Patient demographic information.
+        columns:
+          - name: SUBJECT_ID
+            description: Unique patient identifier.
+            data_tests:
+              - not_null
+
+      - name: admissions
+        identifier: ADMISSIONS_RAW
+        description: Hospital admission information.
+        columns:
+          - name: SUBJECT_ID
+            data_tests:
+              - not_null
+
+          - name: HADM_ID
+            description: Hospital admission identifier.
+            data_tests:
+              - not_null
+
+      - name: diagnoses_icd
+        identifier: DIAGNOSES_ICD_RAW
+        description: ICD diagnoses associated with hospital admissions.
+        columns:
+          - name: SUBJECT_ID
+            data_tests:
+              - not_null
+
+          - name: HADM_ID
+            data_tests:
+              - not_null
+
+          - name: SEQ_NUM
+            data_tests:
+              - not_null
+
+      - name: d_icd_diagnoses
+        identifier: D_ICD_DIAGNOSES_RAW
+        description: ICD diagnosis reference dictionary.
+        columns:
+          - name: ICD_CODE
+            data_tests:
+              - not_null
+
+          - name: ICD_VERSION
+            data_tests:
+              - not_null
