@@ -92,6 +92,12 @@ def parse_arguments():
         help="Enable batch registration and sequential ingestion"
     )
 
+    parser.add_argument(
+        "--run-dbt",
+        action="store_true",
+        help="Trigger dbt Cloud after successful Bronze ingestion"
+    )
+
     args = parser.parse_args()
 
     # Validate configuration ID
@@ -2628,6 +2634,20 @@ def load_validated_batch_files(
 def main():
 
     args = parse_arguments()
+    dbt_client = None
+
+    if args.run_dbt:
+
+        if not args.execute:
+            raise ValueError(
+                "--run-dbt requires --execute"
+            )
+
+        from orchestration.dbt_cloud.dbt_cloud_client import (
+            DbtCloudClient
+        )
+
+        dbt_client = DbtCloudClient()
     logger.info("Starting metadata-driven ingestion framework")
     logger.info(
         "Environment: %s | Configuration ID: %s | Load type: %s",
@@ -2713,6 +2733,18 @@ def main():
             connection, s3_client, glue_client, glue_submit_client,
             config, batch_id, validated_files
         )
+
+        if args.run_dbt:
+
+            from orchestration.dbt_cloud.batch_transformation import (
+                run_dbt_for_batch
+            )
+
+            run_dbt_for_batch(
+                connection=connection,
+                batch_id=batch_id,
+                client=dbt_client
+            )
 
     finally:
         connection.close()
