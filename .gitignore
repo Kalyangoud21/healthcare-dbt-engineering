@@ -38,3 +38,25 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Local source datasets and generated files
+/*.csv
+*.csv.gz
+*.parquet
+*.json.gz
+*.zip
+/data/
+ /datasets/
+ /downloads/
+
+# Additional credentials and local configuration
+*.p12
+*.jks
+.aws/
+*.tfvars.json
+
+# Temporary AWS job definitions
+/admissions_job_definition.json
+
+# Local execution logs
+*.log
