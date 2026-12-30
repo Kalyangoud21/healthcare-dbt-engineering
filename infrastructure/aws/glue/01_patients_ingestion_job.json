@@ -1,0 +1,57 @@
+
+{
+    "job_name": "healthcare-dev-patients-ingestion",
+    "environment": "DEV",
+    "region": "us-east-2",
+    "iam_role": "AWSGlueServiceRole-Healthcare-DEV",
+    "runtime": {
+        "job_type": "Spark",
+        "glue_version": "5.0",
+        "spark_version": "3.5",
+        "language": "Python 3",
+        "worker_type": "G.1X",
+        "number_of_workers": 2,
+        "auto_scaling": false,
+        "execution_class": "STANDARD",
+        "timeout_minutes": 10,
+        "maximum_retries": 0,
+        "maximum_concurrency": 1,
+        "job_run_queuing": false,
+        "job_bookmark": "DISABLED"
+    },
+    "storage": {
+        "script_location": "s3://healthcare-de-dev-kalyan-2026/scripts/glue/patients_ingestion.py",
+        "temporary_path": "s3://healthcare-de-dev-kalyan-2026/temp/",
+        "spark_ui_logs_path": "s3://healthcare-de-dev-kalyan-2026/temp/sparkHistoryLogs/"
+    },
+    "monitoring": {
+        "job_metrics": true,
+        "job_insights": true,
+        "spark_ui": true,
+        "lineage_events": false
+    },
+    "job_parameters": {
+        "--environment": "DEV",
+        "--source_path": "s3://healthcare-de-dev-kalyan-2026/landing/mimic_iv/v2.2/hosp/patients.csv.gz",
+        "--validation_path": "s3://healthcare-de-dev-kalyan-2026/validation/smoke-test/patients/",
+        "--expected_record_count": "100"
+    },
+    "connections": [],
+    "additional_python_modules": [],
+    "tags": {
+        "Environment": "DEV",
+        "Project": "HealthcareDataEngineering",
+        "Owner": "Kalyan",
+        "ManagedBy": "Manual",
+        "SourceSystem": "MIMIC-IV",
+        "DataLayer": "Bronze"
+    },
+    "implementation_status": {
+        "s3_source_ingestion": "VALIDATED",
+        "source_data_quality": "VALIDATED",
+        "bronze_dataframe_preparation": "VALIDATED",
+        "s3_validation_output": "VALIDATED",
+        "snowflake_connectivity": "PENDING",
+        "snowflake_target_load": "PENDING"
+    }
+}

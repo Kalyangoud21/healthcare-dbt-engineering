@@ -1,0 +1,66 @@
+
+version: 2
+
+models:
+  - name: stg_admissions
+    description: >
+      Incremental Silver model containing the latest version
+      of each hospital admission using Snowflake MERGE
+      and an ingestion timestamp watermark.
+
+    columns:
+      - name: admission_id
+        description: Unique hospital admission identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: patient_id
+        description: Patient associated with the admission.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: admission_timestamp
+        description: Hospital admission date and time.
+        data_tests:
+          - not_null
+
+      - name: hospital_expire_flag
+        description: Indicates mortality during hospitalization.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+      - name: file_id
+        data_tests:
+          - not_null
+
+      - name: batch_id
+        data_tests:
+          - not_null
+
+      - name: glue_job_run_id
+        data_tests:
+          - not_null
+
+      - name: source_file
+        data_tests:
+          - not_null
+
+      - name: load_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['FULL', 'INCREMENTAL']
+
+      - name: ingestion_timestamp
+        data_tests:
+          - not_null
