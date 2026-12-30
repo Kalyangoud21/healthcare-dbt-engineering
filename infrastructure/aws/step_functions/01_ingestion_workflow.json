@@ -1,0 +1,60 @@
+{
+  "Comment": "Metadata-driven healthcare ingestion workflow from AWS S3 to Snowflake",
+  "StartAt": "InitializePipeline",
+  "States": {
+    "InitializePipeline": {
+      "Type": "Pass",
+      "Comment": "Initialize runtime parameters for metadata-driven healthcare ingestion",
+      "Output": "{% $states.input %}",
+      "Next": "ValidateLoadType"
+    },
+    "ValidateLoadType": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.load_type = 'FULL' or $states.input.load_type = 'INCREMENTAL' %}",
+          "Next": "ValidateSnowflakeConnection"
+        }
+      ],
+      "Default": "InvalidLoadType",
+      "Comment": "Validate the requested ingestion load type before processing"
+    },
+    "ValidateSnowflakeConnection": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "Payload": "{% $states.input %}",
+        "FunctionName": "arn:aws:lambda:us-east-2:<AWS_ACCOUNT_ID>:function:healthcare-dev-prepare-ingestion:$LATEST"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Next": "PrepareIngestion",
+      "Output": "{% $merge([$states.input, {\"snowflake_validation\": $states.result.Payload}]) %}"
+    },
+    "PrepareIngestion": {
+      "Type": "Pass",
+      "Comment": "Placeholder for metadata-driven ingestion preparation",
+      "End": true
+      },
+    "InvalidLoadType": {
+      "Type": "Fail",
+      "Error": "InvalidLoadTypeError",
+      "Cause": "Only FULL and INCREMENTAL load types are supported.",
+      "Comment": "Reject unsupported ingestion load types"
+    }
+  },
+  "QueryLanguage": "JSONata",
+  "TimeoutSeconds": 3600
+}
